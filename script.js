@@ -360,6 +360,7 @@ function showBookingModal({
   overlay.querySelector(".tb-modal").focus();
 }
 
+
 // ---------- BACKEND CONNECTION ----------
 
 async function loadBackendData() {
@@ -378,6 +379,7 @@ async function loadBackendData() {
       throw new Error(data.message || "Backend request failed.");
     }
 
+    // LOAD FACILITIES
     facilities = (data.facilities || [])
       .filter(item => item.active)
       .map(item => ({
@@ -390,6 +392,7 @@ async function loadBackendData() {
         active: item.active
       }));
 
+    // LOAD BOOKINGS
     bookings = (data.bookings || []).map(item => {
       const facility = facilities.find(
         f => f.id === String(item.facilityId)
@@ -418,10 +421,29 @@ async function loadBackendData() {
       };
     });
 
+    // LOAD ANNOUNCEMENTS
+    announcements = (data.announcements || []).map(item => ({
+      announcementId: item.announcementId,
+      facilityId: String(item.facilityId),
+      facilityName: item.facilityName || item.facilityId,
+      status: item.status || "",
+      message: item.message || "",
+      startDate: String(item.startDate || "").slice(0, 10),
+      endDate: String(item.endDate || "").slice(0, 10)
+    }));
+
+    // DISPLAY WEBSITE DATA
     populateFacilityOptions();
+    renderAnnouncements();
     renderSchedule();
     updateLiveCheck();
+
     hideMessage();
+
+    console.log("Facilities loaded:", facilities.length);
+    console.log("Bookings loaded:", bookings.length);
+    console.log("Announcements loaded:", announcements.length);
+
   } catch (error) {
     console.error("Backend connection failed:", error);
 
@@ -429,6 +451,14 @@ async function loadBackendData() {
       "Unable to load college reservation data. Check your connection and backend URL, then try refreshing.",
       "error"
     );
+
+    const announcementContainer =
+      document.getElementById("announcementsList");
+
+    if (announcementContainer) {
+      announcementContainer.innerHTML =
+        '<p class="announcement-empty">Unable to load announcements. Please refresh the page.</p>';
+    }
   }
 }
 
