@@ -14,6 +14,7 @@ const PIC_INFO = {
 
 let facilities = [];
 let bookings = [];
+let announcements = [];
 
 // Hourly rows: 7-8am up to 10-11pm (extends automatically if a booking is outside this range)
 const DEFAULT_FIRST_HOUR = 7;
@@ -360,7 +361,62 @@ function showBookingModal({
   overlay.querySelector(".tb-modal").focus();
 }
 
+// ---------- FACILITY ANNOUNCEMENTS ----------
 
+function renderAnnouncements() {
+  const container = document.getElementById("announcementsList");
+
+  if (!container) return;
+
+  container.replaceChildren();
+
+  if (!announcements || announcements.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "announcement-empty";
+    emptyMessage.textContent = "There are currently no facility announcements.";
+
+    container.appendChild(emptyMessage);
+    return;
+  }
+
+  announcements.forEach(item => {
+    const card = document.createElement("div");
+    card.className = "announcement-card";
+
+    const heading = document.createElement("div");
+    heading.className = "announcement-heading";
+
+    const facilityName = document.createElement("h3");
+    facilityName.textContent = item.facilityName;
+
+    const status = document.createElement("span");
+    status.className = "announcement-status";
+    status.textContent = item.status;
+
+    heading.append(facilityName, status);
+
+    const message = document.createElement("p");
+    message.className = "announcement-message";
+    message.textContent = item.message;
+
+    const dates = document.createElement("p");
+    dates.className = "announcement-dates";
+
+    if (item.endDate) {
+      dates.textContent =
+        "Period: " +
+        formatDateRange(item.startDate, item.endDate);
+    } else {
+      dates.textContent =
+        "Effective from: " +
+        formatDate(item.startDate) +
+        " (Until further notice)";
+    }
+
+    card.append(heading, message, dates);
+    container.appendChild(card);
+  });
+}
 // ---------- BACKEND CONNECTION ----------
 
 async function loadBackendData() {
